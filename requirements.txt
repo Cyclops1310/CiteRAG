@@ -1,0 +1,11 @@
+# Web
+fastapi==0.115.6          # API + SSE (StreamingResponse)
+uvicorn[standard]==0.34.0 # ASGI server
+# Storage
+psycopg[binary,pool]==3.2.3  # Postgres driver (vectors passed as '[..]'::vector text, so no pgvector pkg)
+redis==5.2.1              # exact cache + rate limiter
+# RAG
+pypdf==5.1.0              # PDF -> page text
+sentence-transformers==3.3.1  # bge-small embeddings + bge-reranker cross-encoder
+# LLM
+httpx==0.28.1             # plain HTTP to an OpenAI-compatible endpoint (no provider SDK)

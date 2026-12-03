@@ -1,0 +1,3 @@
+{"id": "q01", "question": "What is the minimum attendance required to appear in the end-semester exam?", "gold": [{"doc_id": "academic-regulations", "page": 14}], "reference_answer": "75% attendance in each course.", "answerable": true}
+{"id": "q02", "question": "How is SGPA calculated?", "gold": [{"doc_id": "academic-regulations", "page": 21}], "reference_answer": "Sum of (credits x grade points) divided by total credits for the semester.", "answerable": true}
+{"id": "q03", "question": "Who won the IPL in 2024?", "gold": [], "reference_answer": "", "answerable": false}

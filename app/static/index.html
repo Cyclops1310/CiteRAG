@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Docs Assistant</title>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --text:#1d1d1f; --muted:#6b6b76; --accent:#2457d6; --border:#e3e3e8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141417; --card:#1e1e22; --text:#ececf1; --muted:#9a9aa5; --accent:#7aa2ff; --border:#2e2e35; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 160px; }
+  h1 { font-size:1.3rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; font-size:.9rem; }
+  .msg { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin:12px 0; white-space:pre-wrap; }
+  .q { background:transparent; border:none; font-weight:600; padding:4px 2px; }
+  .sources { margin-top:10px; font-size:.85rem; color:var(--muted); }
+  .sources span { display:inline-block; border:1px solid var(--border); border-radius:999px; padding:1px 10px; margin:3px 4px 0 0; }
+  .meta { font-size:.75rem; color:var(--muted); margin-top:6px; }
+  .err { border-color:#d33; }
+  .docs { border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:20px; }
+  .docs .head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:600; }
+  .docs button { padding:8px 14px; }
+  .docs ul { list-style:none; margin:8px 0 0; padding:0; font-size:.9rem; }
+  .docs li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; overflow-wrap:anywhere; }
+  .docs li button { background:none; color:var(--muted); text-decoration:underline; padding:2px 6px; font-size:.85rem; }
+  #status { font-size:.85rem; color:var(--muted); margin-top:6px; }
+  #status.bad { color:#d33; }
+  [hidden] { display:none !important; }
+  form { position:fixed; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--border); padding:12px 16px; }
+  .scope { max-width:760px; margin:0 auto 8px; display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); }
+  .scope select { flex:1; min-width:0; font:inherit; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); }
+  .row { max-width:760px; margin:0 auto; display:flex; gap:8px; }
+  input { flex:1; font:inherit; padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); }
+  button { font:inherit; padding:0 18px; border:0; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PDF Docs Assistant</h1>
+  <p class="sub">Answers only from the loaded PDFs, with page citations. AI can make mistakes: check the cited page.</p>
+  <section class="docs">
+    <div class="head"><span>Loaded PDFs</span><button id="up" type="button" hidden>Upload PDF</button></div>
+    <input id="file" type="file" accept="application/pdf,.pdf" aria-label="Choose a PDF to upload" hidden>
+    <ul id="docs"></ul>
+    <div id="status" role="status"></div>
+  </section>
+  <div id="log"></div>
+</main>
+<form id="f">
+  <div class="scope"><label for="scope">Ask about</label><select id="scope"><option value="">All PDFs</option></select></div>
+  <div class="row">
+    <input id="q" maxlength="500" placeholder="Ask about your PDFs, e.g. What is this PDF about?" autocomplete="off" required>
+    <button id="b">Ask</button>
+  </div>
+</form>
+<script>
+const log = document.getElementById('log'), form = document.getElementById('f'), input = document.getElementById('q'), btn = document.getElementById('b');
+
+function el(cls, text) { const d = document.createElement('div'); d.className = cls; d.textContent = text || ''; return d; }
+
+function renderSources(box, sources) {
+  box.innerHTML = '';
+  if (!sources.length) return;
+  box.append('Sources: ');
+  for (const s of sources) { const c = document.createElement('span'); c.textContent = `${s.title}, p. ${s.page}`; box.append(c); }
+}
+
+async function ask(question) {
+  const docId = scope.value || null;
+  log.append(el('msg q', question));
+  const msg = el('msg'), body = el('body'), src = el('sources'), meta = el('meta');
+  msg.append(body, src, meta); log.append(msg); msg.scrollIntoView({behavior:'smooth'});
+  const t0 = performance.now();
+  const res = await fetch('/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question, doc_id: docId}) });
+  if (!res.ok) {
+    msg.classList.add('err');
+    body.textContent = res.status === 429 ? 'Too many questions. Please wait a minute.' : res.status === 404 ? 'That PDF is no longer loaded. Choose another one.' : `Error ${res.status}`;
+    return;
+  }
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) {           // one SSE event per blank-line block
+      const block = buf.slice(0, i); buf = buf.slice(i + 2);
+      let type = 'message', data = '';
+      for (const line of block.split('\n')) {
+        if (line.startsWith('event:')) type = line.slice(6).trim();
+        else if (line.startsWith('data:')) data += line.slice(5).trim();
+      }
+      const d = JSON.parse(data || '{}');
+      if (type === 'token') body.textContent += d.text;
+      else if (type === 'done') {
+        body.textContent = d.answer;                  // final text has [Doc, p. N] citations
+        renderSources(src, d.sources);
+        meta.textContent = `${Math.round(performance.now() - t0)} ms${d.cache !== 'miss' ? ' · cached' : ''}`;
+      } else if (type === 'error') { msg.classList.add('err'); body.textContent = d.message; }
+    }
+  }
+}
+
+const up = document.getElementById('up'), file = document.getElementById('file'), docs = document.getElementById('docs'), statusBox = document.getElementById('status'), scope = document.getElementById('scope');
+let maxMb = 20;
+
+function setStatus(text, bad) { statusBox.textContent = text; statusBox.className = bad ? 'bad' : ''; }
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : `Error ${res.status}`);
+  return body;
+}
+
+async function loadDocs(select = scope.value) {          // doc_id to leave selected in the picker
+  const d = await api('/documents');
+  maxMb = d.max_upload_mb;
+  up.hidden = !d.uploads_enabled;
+  docs.innerHTML = '';
+  scope.replaceChildren(new Option('All PDFs', ''), ...d.documents.map(x => new Option(x.title, x.doc_id)));
+  scope.value = d.documents.some(x => x.doc_id === select) ? select : '';
+  if (!d.documents.length) docs.append(Object.assign(document.createElement('li'), { textContent: 'No PDFs loaded yet.' }));
+  for (const doc of d.documents) {
+    const li = document.createElement('li'), name = document.createElement('span');
+    name.textContent = `${doc.title} (${doc.pages} page${doc.pages === 1 ? '' : 's'})`;   // textContent: titles are untrusted
+    li.append(name);
+    if (d.uploads_enabled) {
+      const rm = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Remove' });
+      rm.setAttribute('aria-label', `Remove ${doc.title}`);
+      rm.onclick = async () => {
+        if (!confirm(`Remove "${doc.title}"? You can upload it again later.`)) return;
+        try { await api('/documents/' + encodeURIComponent(doc.doc_id), { method: 'DELETE' }); setStatus(`Removed ${doc.title}.`); await loadDocs(); }
+        catch (e) { setStatus(e.message, true); }
+      };
+      li.append(rm);
+    }
+    docs.append(li);
+  }
+}
+
+up.onclick = () => file.click();
+file.onchange = async () => {
+  const f = file.files[0]; file.value = '';              // so picking the same file again still fires
+  if (!f) return;
+  if (f.size > maxMb * 1024 * 1024) return setStatus(`${f.name} is larger than ${maxMb} MB.`, true);
+  up.disabled = true; setStatus(`Reading ${f.name}... this can take a minute for a long PDF.`);
+  try {
+    const r = await api('/documents', { method: 'POST', body: f, headers: { 'Content-Type': 'application/pdf', 'X-Filename': encodeURIComponent(f.name) } });
+    setStatus(r.status === 'unchanged' ? `${f.name} was already loaded.` : `${f.name} is ready. Ask about it below.`);
+    await loadDocs(r.doc_id);
+  } catch (e) { setStatus(`${f.name}: ${e.message}`, true); }
+  finally { up.disabled = false; }
+};
+loadDocs().catch(() => setStatus('Could not load the PDF list.', true));
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = input.value.trim(); if (q.length < 3) return;
+  input.value = ''; btn.disabled = true;
+  try { await ask(q); } catch (err) { log.append(el('msg err', 'Network error. Please try again.')); }
+  finally { btn.disabled = false; input.focus(); }
+});
+</script>
+</body>
+</html>

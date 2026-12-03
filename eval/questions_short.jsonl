@@ -1,0 +1,36 @@
+{"doc": "supply", "kind": "answerable", "question": "team members", "expect": "Shivansh"}
+{"doc": "supply", "kind": "answerable", "question": "which blockchain platform is used?", "expect": "Solidity|not (explicitly )?(stat|specif|nam|mention)", "reject": "uses an? ethereum|(platform|project) (used )?is ethereum"}
+{"doc": "supply", "kind": "answerable", "question": "qr code", "expect": "verif"}
+{"doc": "supply", "kind": "answerable", "question": "core functions", "expect": "registerProduct"}
+{"doc": "supply", "kind": "answerable", "question": "phase 3", "expect": "backend|role-based"}
+{"doc": "supply", "kind": "answerable", "question": "evaluation metrics", "expect": "completeness"}
+{"doc": "supply", "kind": "answerable", "question": "provenance meaning", "expect": "origin"}
+{"doc": "supply", "kind": "answerable", "question": "what distributor does", "expect": "receiv|ship"}
+{"doc": "supply", "kind": "answerable", "question": "how many papers reviewed", "expect": "five|\\b5\\b"}
+{"doc": "supply", "kind": "answerable", "question": "drawback of 2025 paper", "expect": "invest"}
+{"doc": "lab-exam", "kind": "answerable", "question": "app name", "expect": "Network Analyzer"}
+{"doc": "lab-exam", "kind": "answerable", "question": "report format", "expect": "IEEE"}
+{"doc": "lab-exam", "kind": "answerable", "question": "how long should report be", "expect": "two|\\b2\\b"}
+{"doc": "lab-exam", "kind": "answerable", "question": "what to measure", "expect": "gateway|MAC"}
+{"doc": "lab-exam", "kind": "answerable", "question": "file name rule", "expect": "roll"}
+{"doc": "lab-exam", "kind": "absent", "question": "check ssid"}
+{"doc": "lab-exam", "kind": "absent", "question": "name of wifi"}
+{"doc": "supply", "kind": "absent", "question": "project budget"}
+{"doc": "lab-exam", "kind": "off-topic", "question": "capital of france"}
+{"doc": "supply", "kind": "off-topic", "question": "best laptop to buy"}
+{"doc": "supply", "kind": "off-topic", "question": "who won the football world cup"}
+{"doc": "supply", "kind": "answerable", "question": "tell me more abouth this pdf and name to whom it belong", "expect": "Shivansh"}
+{"doc": "lab-exam", "kind": "answerable", "question": "tell me more abouth this pdf and name to whom it belong", "expect": "network"}
+{"doc": "supply", "kind": "answerable", "question": "who made this", "expect": "Shivansh"}
+{"doc": "supply", "kind": "answerable", "question": "what all is written in this pdf", "expect": "blockchain"}
+{"doc": "lab-exam", "kind": "answerable", "question": "from where to download app", "expect": "play store|app store|play.google"}
+{"doc": "lab-exam", "kind": "absent", "question": "teacher name in this pdf"}
+{"doc": "resume", "kind": "answerable", "question": "whom it belongs", "expect": "Asha"}
+{"doc": "resume", "kind": "answerable", "question": "what is it about", "expect": "resume|résumé|CV|Asha"}
+{"doc": "resume", "kind": "answerable", "question": "cgpa", "expect": "8\\.4"}
+{"doc": "resume", "kind": "answerable", "question": "mail id", "expect": "asha\\.verma@"}
+{"doc": "resume", "kind": "answerable", "question": "which languages he know", "expect": "Python"}
+{"doc": "resume", "kind": "answerable", "question": "internship where", "expect": "Example Labs"}
+{"doc": "resume", "kind": "absent", "question": "ssid"}
+{"doc": "resume", "kind": "absent", "question": "father name"}
+{"doc": "supply", "kind": "answerable", "question": "whom it belongs", "expect": "Shivansh"}
