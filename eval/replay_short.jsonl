@@ -1,0 +1,36 @@
+{"doc": "resume", "group": "email", "question": "mail id"}
+{"doc": "resume", "group": "cgpa", "question": "cgpa"}
+{"doc": "resume", "group": "owner", "question": "whom it belongs"}
+{"doc": "resume", "group": "email", "question": "mail id"}
+{"doc": "resume", "group": "email", "question": "what is the email address?"}
+{"doc": "resume", "group": "phone", "question": "phone number"}
+{"doc": "resume", "group": "cgpa", "question": "what is the cgpa"}
+{"doc": "resume", "group": "cgpa", "question": "CGPA?"}
+{"doc": "resume", "group": "class12", "question": "class 12 percentage"}
+{"doc": "resume", "group": "skills", "question": "skills"}
+{"doc": "resume", "group": "skills", "question": "what skills does she have"}
+{"doc": "resume", "group": "owner", "question": "who does this resume belong to"}
+{"doc": "resume", "group": "intern", "question": "internship where"}
+{"doc": "resume", "group": "intern", "question": "where did she do her internship"}
+{"doc": "resume", "group": "intern-result", "question": "what did she achieve in the internship"}
+{"doc": "resume", "group": "skills", "question": "skills"}
+{"doc": "resume", "group": "projects", "question": "projects"}
+{"doc": "resume", "group": "projects", "question": "what projects has she done"}
+{"doc": "resume", "group": "hackathon", "question": "hackathon result"}
+{"doc": "resume", "group": "email", "question": "Mail ID?"}
+{"doc": "supply", "group": "team", "question": "team members"}
+{"doc": "supply", "group": "team", "question": "who are the team members"}
+{"doc": "supply", "group": "papers", "question": "how many papers reviewed"}
+{"doc": "supply", "group": "papers", "question": "how many papers were reviewed"}
+{"doc": "supply", "group": "qr", "question": "qr code"}
+{"doc": "supply", "group": "team", "question": "team members"}
+{"doc": "supply", "group": "metrics", "question": "evaluation metrics"}
+{"doc": "supply", "group": "functions", "question": "core functions"}
+{"doc": "supply", "group": "functions", "question": "what are the core functions of the smart contract"}
+{"doc": "supply", "group": "qr", "question": "what is the qr code used for"}
+{"doc": "lab-exam", "group": "measure", "question": "what to measure"}
+{"doc": "lab-exam", "group": "format", "question": "report format"}
+{"doc": "lab-exam", "group": "format", "question": "which format should the report be in"}
+{"doc": "lab-exam", "group": "app", "question": "which app to download"}
+{"doc": "lab-exam", "group": "measure", "question": "what to measure"}
+{"doc": "lab-exam", "group": "filename", "question": "what should the file name contain"}
